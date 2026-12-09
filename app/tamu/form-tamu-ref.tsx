@@ -7,7 +7,6 @@ export default function FormTamuRef() {
 
   function kirim(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    console.log("Nama:", namaRef.current?.value);
   }
 
   return (

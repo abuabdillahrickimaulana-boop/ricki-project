@@ -24,7 +24,6 @@ export default function FormPendaftaran() {
   async function kirim(data: DataPendaftaran) {
     try {
       await new Promise<void>((selesai) => setTimeout(selesai, 500));
-      console.log("Data yang lolos pemeriksaan:", data);
       setPesan(`Data ${data.nama} siap dikirim.`);
       reset();
     } catch (error) {
