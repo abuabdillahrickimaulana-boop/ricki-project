@@ -12,8 +12,7 @@ import {
 import * as api from "@/lib/todo-api";
 import type { Todo } from "@/types/todo";
 
-// Daftar "nami" yang sama seperti di pertemuan 07.
-const OWNER = "nami";
+const OWNER = "ricki";
 
 type TodoContextValue = {
   todos: Todo[];
@@ -30,9 +29,9 @@ type TodoContextValue = {
   editTodo: (
     id: number,
     teksBaru: string,
-    prioritasBaru: "Tinggi" | "Sedang" | "Rendah",
-    deadlineBaru: string,
-    kategoriBaru: string,
+    prioritasBaru?: "Tinggi" | "Sedang" | "Rendah",
+    deadlineBaru?: string,
+    kategoriBaru?: string,
   ) => Promise<void>;
   hapusSelesai: () => void;
   duplikatTodo: (id: number) => void;
@@ -94,9 +93,9 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     async (
       id: number,
       teksBaru: string,
-      prioritasBaru: "Tinggi" | "Sedang" | "Rendah",
-      deadlineBaru: string,
-      kategoriBaru: string,
+      prioritasBaru?: "Tinggi" | "Sedang" | "Rendah",
+      deadlineBaru?: string,
+      kategoriBaru?: string,
     ) => {
       const target = todos.find((todo) => todo.id === id);
       if (!target) return;
@@ -113,9 +112,9 @@ export function TodoProvider({ children }: { children: ReactNode }) {
                 ...todo,
                 teks: hasil.teks,
                 selesai: hasil.selesai,
-                prioritas: prioritasBaru,
-                deadline: deadlineBaru,
-                kategori: kategoriBaru,
+                prioritas: prioritasBaru ?? target.prioritas,
+                deadline: deadlineBaru ?? target.deadline,
+                kategori: kategoriBaru ?? target.kategori,
               }
             : todo,
         ),
