@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { schemaTodo, type DataTodo } from "@/lib/schema-todo";
 import styles from "@/styles/todo.module.css";
 
 type TodoFormProps = {
@@ -18,9 +20,7 @@ type TodoFormProps = {
   saatUbahKategoriBaru: (nilai: string) => void;
   saatTambahKategori: () => void;
 };
-type TodoFormValues = {
-  teks: string;
-};
+type TodoFormValues = DataTodo;
 
 export default function TodoForm({
   saatTambah,
@@ -41,6 +41,7 @@ export default function TodoForm({
     setError,
     formState: { errors, isSubmitting },
   } = useForm<TodoFormValues>({
+    resolver: zodResolver(schemaTodo),
     defaultValues: { teks: "" },
   });
 
@@ -68,10 +69,7 @@ export default function TodoForm({
       <div className={styles.inputWrapper} style={{ height: "44px" }}>
         <input
           className={[styles.input, styles.inputTeks].join(" ")}
-          {...register("teks", {
-            required: "Tulis Todo terlebih dahulu.",
-            validate: (nilai) => nilai.trim().length >= 3 || "Todo minimal 3 karakter.",
-          })}
+          {...register("teks")}
           placeholder="Tugas baru..."
           aria-label="Tugas baru"
           aria-invalid={Boolean(errors.teks)}
@@ -153,7 +151,7 @@ export default function TodoForm({
           style={{ height: "44px", boxSizing: "border-box", width: "130px", flex: "none" }}
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Mengirim..." : "+ Tugas"}
+          {isSubmitting ? "Menyimpan..." : "+ Tugas"}
         </button>
       </div>
       {errors.root?.server && (
