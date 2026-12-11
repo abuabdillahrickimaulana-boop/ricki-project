@@ -1,5 +1,4 @@
 "use client";
-
 import {
   createContext,
   useCallback,
@@ -9,15 +8,33 @@ import {
   useState,
   type ReactNode,
 } from "react";
+
 import * as api from "@/lib/todo-api";
-import type { Todo } from "@/types/todo";
+import { debounce } from "@/lib/debounce";
+import type { FilterTodo, Todo } from "@/types/todo";
 
 const OWNER = "ricki";
+let requestMode: "replace" | "append" = "replace";
+let sedangMuatLagi = false;
+let requestNumber = 0;
 
 type TodoContextValue = {
   todos: Todo[];
   sedangMemuat: boolean;
   error: string | null;
+  q: string;
+  setQ: (q: string) => void;
+  status: FilterTodo;
+  setStatus: (status: FilterTodo) => void;
+  page: number;
+  setPage: (page: number) => void;
+  limit: number;
+  setLimit: (limit: number) => void;
+  total: number;
+  totalHalaman: number;
+  adaHalamanBerikutnya: boolean;
+  muatLagi: () => void;
+  muatUlang: () => void;
   tambahTodo: (
     teks: string,
     prioritas: "Tinggi" | "Sedang" | "Rendah",
@@ -44,20 +61,69 @@ export function TodoProvider({ children }: { children: ReactNode }) {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [sedangMemuat, setSedangMemuat] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [q, setQState] = useState("");
+  const [status, setStatusState] = useState<FilterTodo>("semua");
+  const [page, setPage] = useState(1);
+  const [limit, setLimitState] = useState(5);
+
+  const setQ = useCallback((qBaru: string) => {
+    requestMode = "replace";
+    setQState(qBaru);
+    setPage(1);
+  }, []);
+
+  const setStatus = useCallback((statusBaru: FilterTodo) => {
+    requestMode = "replace";
+    setStatusState(statusBaru);
+    setPage(1);
+  }, []);
+
+  const setLimit = useCallback((limitBaru: number) => {
+    requestMode = "replace";
+    setLimitState(limitBaru);
+    setPage(1);
+  }, []);
+  const [total, setTotal] = useState(0);
+  const [totalHalaman, setTotalHalaman] = useState(1);
+
+  const adaHalamanBerikutnya = page < totalHalaman;
+
+  const muat = useCallback(async () => {
+    const nomorRequest = requestNumber + 1;
+    requestNumber = nomorRequest;
+    const modeRequest = requestMode;
+    requestMode = "replace";
+    try {
+      setSedangMemuat(true);
+      setError(null);
+      const daftar = await api.bacaTodos(OWNER, { q, status, page, limit });
+      if (nomorRequest !== requestNumber) return;
+      setTodos((sebelumnya) =>
+        modeRequest === "append" ? [...sebelumnya, ...daftar.todos] : daftar.todos,
+      );
+      setTotal(daftar.total);
+      setTotalHalaman(daftar.totalHalaman);
+      setPage(daftar.page);
+    } catch {
+      setError("Gagal memuat daftar tugas dari server");
+    } finally {
+      setSedangMemuat(false);
+      sedangMuatLagi = false;
+    }
+  }, [q, status, page, limit]);
+
+  const muatLagi = useCallback(() => {
+    if (sedangMuatLagi || sedangMemuat || page >= totalHalaman) return;
+    sedangMuatLagi = true;
+    requestMode = "append";
+    setPage((halaman) => halaman + 1);
+  }, [page, sedangMemuat, totalHalaman]);
 
   useEffect(() => {
-    async function muat() {
-      try {
-        const daftar = await api.bacaTodos(OWNER);
-        setTodos(daftar);
-      } catch {
-        setError("Gagal memuat daftar tugas dari server");
-      } finally {
-        setSedangMemuat(false);
-      }
-    }
-    muat();
-  }, []);
+    const muatDenganJeda = debounce(muat, 800);
+    muatDenganJeda();
+    return muatDenganJeda.cancel;
+  }, [muat]);
 
   const tambahTodo = useCallback(
     async (
@@ -67,27 +133,33 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       kategori: string,
     ) => {
       const todoBaru = await api.tambahTodo(OWNER, teks);
-      setTodos((daftarLama) => [...daftarLama, { ...todoBaru, prioritas, deadline, kategori }]);
+      await muat();
+      setTodos((daftarLama) =>
+        daftarLama.map((todo) =>
+          todo.id === todoBaru.id ? { ...todo, prioritas, deadline, kategori } : todo,
+        ),
+      );
     },
-    [],
+    [muat],
   );
   const ubahSelesai = useCallback(
     async (id: number) => {
       const target = todos.find((todo) => todo.id === id);
       if (!target) return;
 
-      const hasil = await api.editStatusTodo(OWNER, id, !target.selesai);
-      setTodos((daftarLama) =>
-        daftarLama.map((todo) => (todo.id === id ? { ...todo, selesai: hasil.selesai } : todo)),
-      );
+      await api.editStatusTodo(OWNER, id, !target.selesai);
+      await muat();
     },
-    [todos],
+    [todos, muat],
   );
 
-  const hapusTodo = useCallback(async (id: number) => {
-    await api.deleteTodo(OWNER, id);
-    setTodos((daftarLama) => daftarLama.filter((todo) => todo.id !== id));
-  }, []);
+  const hapusTodo = useCallback(
+    async (id: number) => {
+      await api.deleteTodo(OWNER, id);
+      await muat();
+    },
+    [muat],
+  );
 
   const editTodo = useCallback(
     async (
@@ -150,6 +222,19 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       todos,
       sedangMemuat,
       error,
+      q,
+      setQ,
+      status,
+      setStatus,
+      page,
+      setPage,
+      limit,
+      setLimit,
+      total,
+      totalHalaman,
+      adaHalamanBerikutnya,
+      muatLagi,
+      muatUlang: muat,
       tambahTodo,
       ubahSelesai,
       hapusTodo,
@@ -162,6 +247,20 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       todos,
       sedangMemuat,
       error,
+      q,
+      setQ,
+      status,
+      setStatus,
+      page,
+      setPage,
+      limit,
+      setLimit,
+      total,
+      totalHalaman,
+      adaHalamanBerikutnya,
+
+      muatLagi,
+      muat,
       tambahTodo,
       ubahSelesai,
       hapusTodo,
