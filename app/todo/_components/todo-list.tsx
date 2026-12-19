@@ -2,7 +2,6 @@
 
 import { memo } from "react";
 import type { Todo } from "@/types/todo";
-import styles from "@/styles/todo.module.css";
 import TodoItem from "./todo-item";
 
 function TodoList({
@@ -27,11 +26,15 @@ function TodoList({
   saatDipindah: (idDari: number, idTujuan: number) => void;
 }) {
   if (todos.length === 0) {
-    return <p className={styles.note}>Belum ada tugas di pilihan ini. Tambahkan tugas baru.</p>;
+    return (
+      <p className="text-sm text-slate-600">
+        Belum ada tugas di pilihan ini. Tambahkan tugas baru.
+      </p>
+    );
   }
 
   return (
-    <ul className={styles.list}>
+    <ul className="flex w-full flex-col gap-3">
       {todos.map((todo) => (
         <TodoItem
           key={todo.id}

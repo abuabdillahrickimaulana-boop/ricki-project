@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { memo, useState } from "react";
+import Tombol from "@/components/tombol";
+import Lencana from "@/components/lencana";
 import type { Todo } from "@/types/todo";
-import styles from "@/styles/todo.module.css";
+
+const INPUT =
+  "min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm leading-[19px] placeholder:text-slate-400 disabled:opacity-50";
+const BADGE_PRIORITAS = {
+  Tinggi: "bg-rose-100 text-rose-700",
+  Sedang: "bg-amber-100 text-amber-700",
+  Rendah: "bg-emerald-100 text-emerald-700",
+} as const;
 
 function TodoItem({
   todo,
@@ -87,22 +96,20 @@ function TodoItem({
       setSedangProses(false);
     }
   }
+
   if (sedangEdit) {
     return (
-      <li
-        className={styles.item}
-        style={{ flexDirection: "column", alignItems: "stretch", gap: "0.5rem" }}
-      >
+      <li className="flex flex-col items-stretch gap-2 rounded-lg bg-white p-3 shadow-sm">
         <input
-          className={styles.input}
+          className={INPUT}
           value={teksEdit}
           onChange={(e) => setTeksEdit(e.target.value)}
           placeholder="Tugas baru..."
           autoFocus
         />
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div className="flex gap-2">
           <select
-            className={styles.input}
+            className={INPUT}
             value={prioritasEdit}
             onChange={(e) => setPrioritasEdit(e.target.value as "Tinggi" | "Sedang" | "Rendah")}
           >
@@ -111,37 +118,33 @@ function TodoItem({
             <option value="Rendah">Prioritas Rendah</option>
           </select>
           <input
-            className={styles.input}
+            className={INPUT}
             type="date"
             value={deadlineEdit}
             onChange={(e) => setDeadlineEdit(e.target.value)}
           />
         </div>
         <input
-          className={styles.input}
+          className={INPUT}
           value={kategoriEdit}
           onChange={(e) => setKategoriEdit(e.target.value)}
           placeholder="Kategori"
         />
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          <button
-            className={styles.button}
-            type="button"
-            onClick={simpanEdit}
-            disabled={sedangProses}
-          >
+        <div className="flex gap-2">
+          <Tombol varian="utama" type="button" onClick={simpanEdit} disabled={sedangProses}>
             {sedangProses ? "Menyimpan..." : "Simpan"}
-          </button>
-          <button type="button" onClick={() => setSedangEdit(false)}>
+          </Tombol>
+          <Tombol varian="netral" type="button" onClick={() => setSedangEdit(false)}>
             Batal
-          </button>
+          </Tombol>
         </div>
       </li>
     );
   }
+
   return (
     <li
-      className={styles.item}
+      className="flex w-full items-center gap-3 rounded-lg bg-white p-3 shadow-sm"
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData("text/plain", String(todo.id));
@@ -162,49 +165,42 @@ function TodoItem({
         onChange={handleCentang}
         disabled={sedangProses}
         aria-label={`Tandai ${todo.teks} selesai`}
+        className="h-4 w-4 accent-emerald-600"
       />
       <Link
-        className={`${styles.itemText} ${todo.selesai ? styles.done : ""}`}
+        className={`min-w-0 flex-1 text-sm ${
+          todo.selesai ? "text-slate-400 line-through" : "text-slate-900"
+        }`}
         href={`/todo/${todo.id}`}
-        style={{
-          textDecoration: todo.selesai ? "line-through" : "none",
-          opacity: todo.selesai ? 0.6 : 1,
-        }}
       >
         {todo.teks}
       </Link>
+      <Lencana
+        varian={todo.selesai ? "selesai" : "belum"}
+        teks={todo.selesai ? "Selesai" : "Belum"}
+      />
       <span
-        className={[
-          styles.badge,
-          todo.prioritas === "Tinggi"
-            ? styles.prioritasTinggi
-            : todo.prioritas === "Sedang"
-              ? styles.prioritasSedang
-              : styles.prioritasRendah,
-        ].join(" ")}
+        className={`rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_PRIORITAS[todo.prioritas ?? "Sedang"]}`}
       >
-        {todo.prioritas}
+        {todo.prioritas ?? "Sedang"}
       </span>
-
-      <span className={styles.badge}>{todo.kategori || "Lainnya"}</span>
-
-      <span className={styles.deadline}>
-        {todo.deadline ? `📅 ${todo.deadline}` : "Tanpa deadline"}
-      </span>
-      <button className={styles.remove} onClick={mulaiEdit} type="button">
+      {todo.deadline ? <span className="text-xs text-slate-500">{todo.deadline}</span> : null}
+      <Tombol varian="netral" type="button" onClick={mulaiEdit}>
         Edit
-      </button>
-      <button className={styles.remove} onClick={() => saatDiduplikat(todo.id)} type="button">
+      </Tombol>
+      <Tombol varian="netral" type="button" onClick={() => saatDiduplikat(todo.id)}>
         Duplikat
-      </button>
-      <button className={styles.remove} onClick={handleHapus} type="button" disabled={sedangProses}>
-        {sedangProses ? "Memproses..." : "Hapus"}
-      </button>
-      {error && (
-        <p role="alert" style={{ color: "red", fontSize: "0.85rem" }}>
-          {error}
-        </p>
-      )}
+      </Tombol>
+      <Tombol
+        varian="bahaya"
+        type="button"
+        onClick={handleHapus}
+        disabled={sedangProses}
+        aria-label={`Hapus tugas: ${todo.teks}`}
+      >
+        Hapus
+      </Tombol>
+      {error ? <span className="text-xs text-rose-600">{error}</span> : null}
     </li>
   );
 }
