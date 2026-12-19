@@ -2,7 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useTodos } from "@/contexts/todo-context";
-import styles from "@/styles/todo.module.css";
+
+const BADGE_PRIORITAS = {
+  Tinggi: "bg-rose-100 text-rose-700",
+  Sedang: "bg-amber-100 text-amber-700",
+  Rendah: "bg-emerald-100 text-emerald-700",
+} as const;
 
 export default function TodoDetail({ id }: { id: string }) {
   const router = useRouter();
@@ -17,42 +22,37 @@ export default function TodoDetail({ id }: { id: string }) {
   return (
     <section>
       <h1 className="mb-5 text-3xl font-bold text-red">Detail tugas</h1>
-      <section className={styles.card}>
+      <section className="flex flex-col gap-3 rounded-lg bg-white p-4 shadow-sm">
         {sedangMemuat ? (
           <p>Memuat daftar tugas dari server...</p>
         ) : error ? (
           <p>{error}</p>
         ) : todo ? (
           <>
-            <h2 className="text-xl font-bold" style={{ color: "#111827" }}>
-              {todo.teks}
-            </h2>
+            <h2 className="text-xl font-bold text-slate-900">{todo.teks}</h2>
 
-            <p style={{ color: "#111827" }}>
+            <p className="text-slate-900">
               <span
-                className={[
-                  styles.badge,
-                  todo.prioritas === "Tinggi"
-                    ? styles.prioritasTinggi
-                    : todo.prioritas === "Sedang"
-                      ? styles.prioritasSedang
-                      : styles.prioritasRendah,
-                ].join(" ")}
+                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                  BADGE_PRIORITAS[todo.prioritas ?? "Sedang"]
+                }`}
               >
                 {todo.prioritas}
               </span>
               {"  "}📅 {todo.deadline || "Tanpa deadline"}
             </p>
             {sisaHari !== null && (
-              <p className={styles.note}>
+              <p className="text-sm text-slate-600">
                 {sisaHari < 0
-                  ? `⚠️ Udah lewat ${Math.abs(sisaHari)} hari!`
+                  ? `⚠ Udah lewat ${Math.abs(sisaHari)} hari!`
                   : sisaHari === 0
                     ? "Deadline hari ini!"
                     : `Sisa ${sisaHari} hari lagi`}
               </p>
             )}
-            <p className={styles.note}>Status: {todo.selesai ? "Selesai" : "Belum selesai"}</p>
+            <p className="text-sm text-slate-600">
+              Status: {todo.selesai ? "Selesai" : "Belum selesai"}
+            </p>
           </>
         ) : (
           <p>Tugas tidak ditemukan.</p>

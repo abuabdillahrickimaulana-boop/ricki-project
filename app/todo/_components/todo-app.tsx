@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTodos } from "@/contexts/todo-context";
-import styles from "@/styles/todo.module.css";
+import Tombol from "@/components/tombol";
 import TodoFilter from "./todo-filter";
 import TodoForm from "./todo-form";
 
@@ -11,6 +11,7 @@ import TodoCardList from "./todo-card-list";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/data-state";
 
 const PILIHAN_LIMIT = [5, 10, 20, 50];
+const PILIHAN = "rounded-full border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700";
 export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
   const {
     todos,
@@ -64,6 +65,7 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
   }, [todos, filterKategori]);
 
   const jumlahSelesai = todos.filter((todo) => todo.selesai).length;
+  const belumSelesai = todos.filter((todo) => !todo.selesai).length;
   const kategoriUntukFilter = Array.from(
     new Set([
       ...daftarKategori,
@@ -92,7 +94,11 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
   if (error) return <ErrorState message={error} saatCobaLagi={muatUlang} />;
 
   return (
-    <div className={[styles.card, temaGelap ? styles.gelap : styles.terang].join(" ")}>
+    <section
+      className={`flex w-full max-w- flex-col gap-4 rounded-xl p-6 shadow-sm ${
+        temaGelap ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-900"
+      }`}
+    >
       <TodoForm
         saatTambah={tambahTodo}
         daftarKategori={kategoriUntukFilter}
@@ -102,16 +108,7 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
         saatUbahKategoriBaru={setKategoriBaru}
         saatTambahKategori={tambahKategori}
       />
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          alignItems: "center",
-          flexWrap: "wrap",
-          marginTop: "1rem",
-          marginBottom: "1rem",
-        }}
-      >
+      <div className="my-4 flex flex-wrap items-center gap-2">
         <TodoFilter
           pilihan={status}
           saatPilih={(pilihan) => {
@@ -121,14 +118,7 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
         />
 
         <select
-          className={styles.filter}
-          style={{
-            height: "40px",
-            padding: "0 14px",
-            fontSize: "14px",
-            borderRadius: "999px",
-            boxSizing: "border-box",
-          }}
+          className={PILIHAN}
           value={filterKategori}
           onChange={(event) => setFilterKategori(event.target.value)}
           aria-label="Filter kategori"
@@ -140,22 +130,12 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          onClick={hapusKategori}
-          style={{
-            height: "40px",
-            padding: "0 14px",
-            fontSize: "14px",
-            borderRadius: "999px",
-            boxSizing: "border-box",
-          }}
-        >
+        <Tombol varian="netral" type="button" onClick={hapusKategori}>
           Hapus Kategori
-        </button>
+        </Tombol>
       </div>
       <input
-        className={styles.search}
+        className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm leading- placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
         placeholder="🔍 Cari tugas..."
         value={q}
         onChange={(event) => {
@@ -163,35 +143,31 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
           setPage(1);
         }}
       />
-      <div
-        style={{
-          display: "flex",
-          gap: "0.5rem",
-          alignItems: "center",
-          flexWrap: "wrap",
-          marginTop: "1rem",
-        }}
-      >
-        <span className={styles.note} style={{ margin: 0 }}>
-          Area gulir:
-        </span>
-        <button
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="m-0 text-sm text-slate-600">Area gulir:</span>
+        <Tombol
           type="button"
+          varian={areaGulir === "halaman" ? "utama" : "netral"}
           onClick={() => setAreaGulir("halaman")}
           disabled={areaGulir === "halaman"}
         >
           Halaman
-        </button>
-        <button
+        </Tombol>
+        <Tombol
           type="button"
+          varian={areaGulir === "daftar" ? "utama" : "netral"}
           onClick={() => setAreaGulir("daftar")}
           disabled={areaGulir === "daftar"}
         >
           Daftar
-        </button>
-        <label className={styles.note} style={{ margin: 0 }}>
+        </Tombol>
+        <label className="m-0 text-sm text-slate-600">
           Per halaman{" "}
-          <select value={limit} onChange={(event) => setLimit(Number(event.target.value))}>
+          <select
+            value={limit}
+            onChange={(event) => setLimit(Number(event.target.value))}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+          >
             {PILIHAN_LIMIT.map((jumlah) => (
               <option key={jumlah} value={jumlah}>
                 {jumlah}
@@ -207,69 +183,62 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
           description="Ubah kata pencarian atau filter status."
         />
       ) : areaGulir === "daftar" ? (
-        <div className={styles.scrollArea}>
+        <div className="max-h-96 overflow-y-auto pr-1">
           <TodoCardList todos={todosTampil} saatDiubah={ubahSelesai} saatDihapus={hapusTodo} />
-          <div className={styles.infiniteArea} ref={penandaGulir}>
+          <div className="mt-3 flex justify-center" ref={penandaGulir}>
             {sedangMemuat ? (
               <LoadingState label="Memuat tugas berikutnya..." />
             ) : adaHalamanBerikutnya ? (
-              <button className={styles.secondaryButton} type="button" onClick={muatLagi}>
+              <Tombol varian="netral" type="button" onClick={muatLagi}>
                 Muat tugas berikutnya
-              </button>
+              </Tombol>
             ) : (
-              <p className={styles.note}>Semua tugas yang cocok sudah ditampilkan.</p>
+              <p className="text-sm text-slate-600">Semua tugas yang cocok sudah ditampilkan.</p>
             )}
           </div>
         </div>
       ) : (
         <>
           <TodoCardList todos={todosTampil} saatDiubah={ubahSelesai} saatDihapus={hapusTodo} />
-          <div className={styles.infiniteArea} ref={penandaGulir}>
+          <div className="mt-3 flex justify-center" ref={penandaGulir}>
             {sedangMemuat ? (
               <LoadingState label="Memuat tugas berikutnya..." />
             ) : adaHalamanBerikutnya ? (
-              <button className={styles.secondaryButton} type="button" onClick={muatLagi}>
+              <Tombol varian="netral" type="button" onClick={muatLagi}>
                 Muat tugas berikutnya
-              </button>
+              </Tombol>
             ) : (
-              <p className={styles.note}>Semua tugas yang cocok sudah ditampilkan.</p>
+              <p className="text-sm text-slate-600">Semua tugas yang cocok sudah ditampilkan.</p>
             )}
           </div>
         </>
       )}
-      <p className={styles.note}>
+      <p className="text-sm text-slate-600">
         Total {total} tugas • Menampilkan {todos.length} dari {total} tugas • Halaman {page} dari{" "}
         {totalHalaman}
       </p>
+      <p className="text-sm text-slate-600">{belumSelesai} tugas belum selesai</p>
       {jumlahSelesai > 0 && (
-        <button
+        <Tombol
           type="button"
+          varian="bahaya"
           onClick={() => {
             if (confirm(`Hapus ${jumlahSelesai} tugas yang sudah selesai?`)) hapusSelesai();
           }}
-          style={{
-            height: "40px",
-            padding: "0 14px",
-            fontSize: "14px",
-            borderRadius: "999px",
-            boxSizing: "border-box",
-            marginTop: "1rem",
-            cursor: "pointer",
-          }}
         >
           Hapus Semua Selesai ({jumlahSelesai})
-        </button>
+        </Tombol>
       )}
-      <p className={styles.note}>
+      <p className="text-sm text-slate-600">
         Menampilkan {todos.length} dari {total} tugas • Halaman {page} dari {totalHalaman}
       </p>
-      <p className={styles.note}>
+      <p className="text-sm text-slate-600">
         Aplikasi ini menggunakan <code>useMemo</code> untuk menghitung daftar yang ditampilkan
         (filter, pencarian, dan kategori) dan <code>useCallback</code> untuk mengirim fungsi{" "}
         <code>tambahTodo</code>, <code>ubahSelesai</code>, <code>hapusTodo</code>,{" "}
         <code>editTodo</code>, <code>duplikatTodo</code>, dan <code>pindahTodo</code> ke komponen
         anak agar tidak melakukan render ulang yang tidak perlu.
       </p>
-    </div>
+    </section>
   );
 }

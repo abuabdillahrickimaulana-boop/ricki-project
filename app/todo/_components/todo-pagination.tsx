@@ -1,4 +1,6 @@
-import styles from "@/styles/todo.module.css";
+"use client";
+
+import Tombol from "@/components/tombol";
 
 export default function TodoPagination({
   page,
@@ -12,26 +14,29 @@ export default function TodoPagination({
   saatPindah: (page: number) => void;
 }) {
   return (
-    <nav className={styles.pagination} aria-label="Navigasi halaman daftar tugas">
-      <button
-        className={styles.secondaryButton}
+    <nav
+      className="flex items-center justify-between gap-3"
+      aria-label="Navigasi halaman daftar tugas"
+    >
+      <Tombol
+        varian="netral"
         type="button"
         disabled={page <= 1}
         onClick={() => saatPindah(page - 1)}
       >
         Sebelumnya
-      </button>
-      <p className={styles.paginationInfo} aria-live="polite">
+      </Tombol>
+      <p className="text-sm text-slate-600" aria-live="polite">
         Halaman {page} dari {totalHalaman} · {total} tugas cocok
       </p>
-      <button
-        className={styles.secondaryButton}
+      <Tombol
+        varian="netral"
         type="button"
         disabled={page >= totalHalaman}
         onClick={() => saatPindah(page + 1)}
       >
         Berikutnya
-      </button>
+      </Tombol>
     </nav>
   );
 }
