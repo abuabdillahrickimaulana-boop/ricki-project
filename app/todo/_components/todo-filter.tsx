@@ -1,8 +1,9 @@
 "use client";
 
+import Tombol from "@/components/tombol";
 import { PILIHAN_FILTER } from "@/data/todo";
 import type { FilterTodo } from "@/types/todo";
-import styles from "@/styles/todo.module.css";
+
 export default function TodoFilter({
   pilihan,
   saatPilih,
@@ -11,26 +12,16 @@ export default function TodoFilter({
   saatPilih: (pilihan: FilterTodo) => void;
 }) {
   return (
-    <div
-      className={styles.filters}
-      aria-label="Filter tugas"
-      style={{ display: "flex", gap: "0.5rem", alignItems: "center", margin: 0, padding: 0 }}
-    >
+    <div className="m-0 flex items-center gap-2 p-0" aria-label="Filter tugas">
       {PILIHAN_FILTER.map((filter) => (
-        <button
+        <Tombol
           key={filter.nilai}
-          className={`${styles.filter} ${pilihan === filter.nilai ? styles.filterActive : ""}`}
-          style={{
-            height: "40px",
-            display: "inline-flex",
-            alignItems: "center",
-            boxSizing: "border-box",
-          }}
-          onClick={() => saatPilih(filter.nilai)}
+          varian={pilihan === filter.nilai ? "utama" : "netral"}
           type="button"
+          onClick={() => saatPilih(filter.nilai)}
         >
           {filter.label}
-        </button>
+        </Tombol>
       ))}
     </div>
   );

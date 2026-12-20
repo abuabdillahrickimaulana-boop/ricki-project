@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import Tombol from "@/components/tombol";
 import { schemaTodo, type DataTodo } from "@/lib/schema-todo";
-import styles from "@/styles/todo.module.css";
 
 type TodoFormProps = {
   saatTambah: (
@@ -22,6 +22,8 @@ type TodoFormProps = {
 };
 type TodoFormValues = DataTodo;
 
+const INPUT =
+  "min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm leading- [19px] placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none disabled:opacity-50";
 export default function TodoForm({
   saatTambah,
   daftarKategori,
@@ -60,15 +62,10 @@ export default function TodoForm({
   }
 
   return (
-    <form
-      className={styles.form}
-      onSubmit={handleSubmit(kirim)}
-      noValidate
-      style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}
-    >
-      <div className={styles.inputWrapper} style={{ height: "44px" }}>
+    <form className="flex flex-col gap-3" onSubmit={handleSubmit(kirim)} noValidate>
+      <div className="flex h-11 flex-col">
         <input
-          className={[styles.input, styles.inputTeks].join(" ")}
+          className={INPUT}
           {...register("teks")}
           placeholder="Tugas baru..."
           aria-label="Tugas baru"
@@ -77,16 +74,15 @@ export default function TodoForm({
           disabled={isSubmitting}
         />
         {errors.teks && (
-          <p id="teks-error" role="alert" style={{ color: "red", fontSize: "0.85rem" }}>
+          <p id="teks-error" role="alert" className="text-[0.85rem] text-red-600">
             {errors.teks.message}
           </p>
         )}
       </div>
 
-      <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-end" }}>
+      <div className="flex items-end gap-2">
         <select
-          className={[styles.input, styles.inputPrioritas].join(" ")}
-          style={{ height: "44px", boxSizing: "border-box", flex: 1 }}
+          className={`${INPUT} h-11`}
           value={kategori}
           onChange={(event) => saatPilihKategori(event.target.value)}
           aria-label="Kategori"
@@ -98,36 +94,26 @@ export default function TodoForm({
           ))}
         </select>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem", flex: 1 }}>
-          <p className={styles.note} style={{ margin: 0 }}>
-            Tambah kategori lain:
-          </p>
-          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-            <div className={styles.inputWrapper}>
-              <input
-                className={[styles.input, styles.inputTeks].join(" ")}
-                value={kategoriBaru}
-                onChange={(event) => saatUbahKategoriBaru(event.target.value)}
-                placeholder="Organisasi"
-                aria-label="Kategori baru"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={saatTambahKategori}
-              className={styles.button}
-              style={{ height: "44px", boxSizing: "border-box", width: "130px", flex: "none" }}
-            >
+        <div className="flex flex-1 flex-col gap-1">
+          <p className="m-0 text-sm text-slate-600">Tambah kategori lain:</p>
+          <div className="flex items-center gap-2">
+            <input
+              className={INPUT}
+              value={kategoriBaru}
+              onChange={(event) => saatUbahKategoriBaru(event.target.value)}
+              placeholder="Organisasi"
+              aria-label="Kategori baru"
+            />
+            <Tombol type="button" varian="netral" onClick={saatTambahKategori}>
               + Kategori
-            </button>
+            </Tombol>
           </div>
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+      <div className="flex items-center gap-2">
         <select
-          className={[styles.input, styles.inputPrioritas].join(" ")}
-          style={{ height: "44px", boxSizing: "border-box", flex: 1 }}
+          className={`${INPUT} h-11`}
           value={prioritas}
           onChange={(event) => setPrioritas(event.target.value as "Tinggi" | "Sedang" | "Rendah")}
           aria-label="Prioritas"
@@ -138,24 +124,18 @@ export default function TodoForm({
         </select>
 
         <input
-          className={[styles.input, styles.inputTanggal].join(" ")}
+          className={`${INPUT} h-11 w-40 flex-none`}
           type="date"
-          style={{ height: "44px", boxSizing: "border-box", width: "160px", flex: "none" }}
           value={deadline}
           onChange={(event) => setDeadline(event.target.value)}
           aria-label="Tanggal batas"
         />
-        <button
-          className={styles.button}
-          type="submit"
-          style={{ height: "44px", boxSizing: "border-box", width: "130px", flex: "none" }}
-          disabled={isSubmitting}
-        >
+        <Tombol type="submit" varian="utama" disabled={isSubmitting}>
           {isSubmitting ? "Menyimpan..." : "+ Tugas"}
-        </button>
+        </Tombol>
       </div>
       {errors.root?.server && (
-        <p role="alert" style={{ color: "red", fontSize: "0.85rem" }}>
+        <p role="alert" className="text-[0.85rem] text-red-600">
           {errors.root.server.message}
         </p>
       )}

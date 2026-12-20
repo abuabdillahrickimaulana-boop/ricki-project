@@ -1,5 +1,9 @@
+"use client";
+
+import Link from "next/link";
+import Lencana from "@/components/lencana";
+import Tombol from "@/components/tombol";
 import type { Todo } from "@/types/todo";
-import styles from "@/styles/todo.module.css";
 
 export default function TodoCardList({
   todos,
@@ -11,31 +15,42 @@ export default function TodoCardList({
   saatDihapus: (id: number) => void;
 }) {
   return (
-    <ul className={styles.cardGrid} aria-label="Daftar tugas dalam bentuk kartu">
+    <ul className="grid gap-3 sm:grid-cols-2" aria-label="Daftar tugas dalam bentuk kartu">
       {todos.map((todo) => (
-        <li className={styles.todoCard} key={todo.id}>
-          <div className={styles.todoCardHeader}>
-            <span className={todo.selesai ? styles.completedBadge : styles.pendingBadge}>
-              {todo.selesai ? "Selesai" : "Belum selesai"}
-            </span>
-            <span className={styles.todoId}>#{todo.id}</span>
+        <li key={todo.id} className="flex flex-col gap-3 rounded-lg bg-white p-3 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
+            <Lencana
+              varian={todo.selesai ? "selesai" : "belum"}
+              teks={todo.selesai ? "Selesai" : "Belum selesai"}
+            />
+            <span className="text-xs text-slate-500">#{todo.id}</span>
           </div>
-          <h2 className={`${styles.todoCardTitle} ${todo.selesai ? styles.done : ""}`}>
+          <Link
+            href={`/todo/${todo.id}`}
+            className={`text-sm font-medium ${
+              todo.selesai ? "text-slate-400 line-through" : "text-slate-900"
+            }`}
+          >
             {todo.teks}
-          </h2>
-          <div className={styles.todoCardFooter}>
-            <label className={styles.checkLabel}>
-              <input type="checkbox" checked={todo.selesai} onChange={() => saatDiubah(todo.id)} />
+          </Link>
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={todo.selesai}
+                onChange={() => saatDiubah(todo.id)}
+                className="h-4 w-4 accent-emerald-600"
+              />
               {todo.selesai ? "Tandai belum selesai" : "Tandai selesai"}
             </label>
-            <button
+            <Tombol
+              varian="bahaya"
               type="button"
-              className={styles.remove}
               onClick={() => saatDihapus(todo.id)}
               aria-label={`Hapus tugas: ${todo.teks}`}
             >
               Hapus
-            </button>
+            </Tombol>
           </div>
         </li>
       ))}
