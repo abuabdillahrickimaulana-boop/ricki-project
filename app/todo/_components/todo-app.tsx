@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTodos } from "@/contexts/todo-context";
 import Tombol from "@/components/tombol";
+import Link from "next/link";
+import { bacaNama, keluar } from "@/lib/auth";
 import TodoFilter from "./todo-filter";
 import TodoForm from "./todo-form";
 
@@ -41,6 +43,11 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
   const [filterKategori, setFilterKategori] = useState("Semua");
 
   const [areaGulir, setAreaGulir] = useState<"halaman" | "daftar">("daftar");
+  const nama = useSyncExternalStore(
+    () => () => {},
+    bacaNama,
+    () => null,
+  );
   const penandaGulir = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -99,6 +106,23 @@ export default function TodoApp({ temaGelap }: { temaGelap: boolean }) {
         temaGelap ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-900"
       }`}
     >
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-slate-600">{nama ? `Masuk sebagai ${nama}` : ""}</p>
+        <div className="flex items-center gap-3">
+          <Link href="/akun" className="text-sm font-medium text-indigo-600 hover:underline">
+            Akun
+          </Link>
+          <Tombol
+            varian="netral"
+            onClick={async () => {
+              await keluar();
+              window.location.assign("/");
+            }}
+          >
+            Keluar
+          </Tombol>
+        </div>
+      </div>
       <TodoForm
         saatTambah={tambahTodo}
         daftarKategori={kategoriUntukFilter}
