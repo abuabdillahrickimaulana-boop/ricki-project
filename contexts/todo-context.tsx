@@ -13,7 +13,6 @@ import * as api from "@/lib/todo-api";
 import { debounce } from "@/lib/debounce";
 import type { FilterTodo, Todo } from "@/types/todo";
 
-const OWNER = "ricki";
 let requestMode: "replace" | "append" = "replace";
 let sedangMuatLagi = false;
 let requestNumber = 0;
@@ -96,7 +95,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
     try {
       setSedangMemuat(true);
       setError(null);
-      const daftar = await api.bacaTodos(OWNER, { q, status, page, limit });
+      const daftar = await api.bacaTodos({ q, status, page, limit });
       if (nomorRequest !== requestNumber) return;
       setTodos((sebelumnya) =>
         modeRequest === "append" ? [...sebelumnya, ...daftar.todos] : daftar.todos,
@@ -132,7 +131,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       deadline: string,
       kategori: string,
     ) => {
-      const todoBaru = await api.tambahTodo(OWNER, teks);
+      const todoBaru = await api.tambahTodo(teks);
       await muat();
       setTodos((daftarLama) =>
         daftarLama.map((todo) =>
@@ -147,7 +146,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       const target = todos.find((todo) => todo.id === id);
       if (!target) return;
 
-      await api.editStatusTodo(OWNER, id, !target.selesai);
+      await api.editStatusTodo(id, !target.selesai);
       await muat();
     },
     [todos, muat],
@@ -155,7 +154,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
 
   const hapusTodo = useCallback(
     async (id: number) => {
-      await api.deleteTodo(OWNER, id);
+      await api.deleteTodo(id);
       await muat();
     },
     [muat],
@@ -172,7 +171,7 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       const target = todos.find((todo) => todo.id === id);
       if (!target) return;
 
-      const hasil = await api.editTodo(OWNER, id, {
+      const hasil = await api.editTodo(id, {
         teks: teksBaru,
         selesai: target.selesai,
       });

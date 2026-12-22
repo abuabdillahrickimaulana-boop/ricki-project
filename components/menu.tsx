@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTema } from "@/contexts/tema-context";
 import { useFavorit } from "@/contexts/favorit-context";
-import { useTodos } from "@/contexts/todo-context";
 
 const links = [
   { href: "/", label: "Beranda" },
@@ -17,8 +16,6 @@ export default function Menu() {
   const { gelap } = useTema();
   const { daftar } = useFavorit();
   const jumlahFavorit = daftar.length;
-  const { todos } = useTodos();
-  const jumlahBelumSelesai = todos.filter((todo) => !todo.selesai).length;
 
   return (
     <nav className="flex gap-3 p-2 justify-center">
@@ -37,7 +34,6 @@ export default function Menu() {
       })}
 
       <span className="ml-auto text-sm text-slate-600">Favorit: {jumlahFavorit}</span>
-      <span className="ml-2 text-sm text-slate-600">Todo belum selesai: {jumlahBelumSelesai}</span>
 
       <span className="ml-2 text-xs text-slate-500">Tema: {gelap ? "Gelap" : "Terang"}</span>
     </nav>
