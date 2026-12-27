@@ -1,12 +1,9 @@
-import FormPendaftaran from "./form-pendaftaran";
+import FormDaftar from "./_components/form-daftar";
 
-export default function DaftarPage() {
+export default function HalamanDaftar() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-bold">Pendaftaran</h1>
-      <div className="mt-4">
-        <FormPendaftaran />
-      </div>
+    <main className="flex min-h-[60vh] items-center justify-center">
+      <FormDaftar />
     </main>
   );
 }

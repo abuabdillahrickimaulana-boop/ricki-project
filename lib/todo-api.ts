@@ -1,10 +1,33 @@
 import type { DaftarTodos, FilterTodo, Todo } from "@/types/todo";
+import { bacaTokenAkses, segarkan } from "./auth";
 
 // Alamat API untuk latihan ini.
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-async function kirimRequest(alamat: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`${API_URL}${alamat}`, init);
+async function kirimRequest(
+  alamat: string,
+  init?: RequestInit,
+  sudahCobaLagi = false,
+): Promise<Response> {
+  let token = bacaTokenAkses();
+  if (!token && (await segarkan())) {
+    token = bacaTokenAkses();
+  }
+
+  const res = await fetch(`${API_URL}${alamat}`, {
+    ...init,
+    headers: {
+      ...init?.headers,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  if (res.status === 401 && !sudahCobaLagi && (await segarkan())) {
+    return kirimRequest(alamat, init, true);
+  }
+  if (res.status === 401) {
+    throw new Error("Sesi berakhir. Silakan login kembali.");
+  }
 
   if (!res.ok) {
     let pesan = `Request gagal (${res.status})`;
@@ -17,8 +40,8 @@ async function kirimRequest(alamat: string, init?: RequestInit): Promise<Respons
 
   return res;
 }
-export async function tambahTodo(owner: string, teks: string): Promise<Todo> {
-  const res = await kirimRequest(`/api/todos?owner=${owner}`, {
+export async function tambahTodo(teks: string): Promise<Todo> {
+  const res = await kirimRequest(`/api/todos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ teks }),
@@ -26,8 +49,8 @@ export async function tambahTodo(owner: string, teks: string): Promise<Todo> {
 
   return res.json();
 }
-export async function editStatusTodo(owner: string, id: number, selesai: boolean): Promise<Todo> {
-  const res = await kirimRequest(`/api/todos/${id}?owner=${owner}`, {
+export async function editStatusTodo(id: number, selesai: boolean): Promise<Todo> {
+  const res = await kirimRequest(`/api/todos/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ selesai }),
@@ -36,11 +59,10 @@ export async function editStatusTodo(owner: string, id: number, selesai: boolean
 }
 
 export async function editTodo(
-  owner: string,
   id: number,
   todo: { teks: string; selesai: boolean },
 ): Promise<Todo> {
-  const res = await kirimRequest(`/api/todos/${id}?owner=${owner}`, {
+  const res = await kirimRequest(`/api/todos/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ teks: todo.teks, selesai: todo.selesai }),
@@ -48,14 +70,13 @@ export async function editTodo(
   return res.json();
 }
 
-export async function deleteTodo(owner: string, id: number): Promise<void> {
-  await kirimRequest(`/api/todos/${id}?owner=${owner}`, {
+export async function deleteTodo(id: number): Promise<void> {
+  await kirimRequest(`/api/todos/${id}`, {
     method: "DELETE",
   });
 }
 
 export async function bacaTodos(
-  owner: string,
   opsi: {
     q?: string;
     status?: FilterTodo;
@@ -63,7 +84,7 @@ export async function bacaTodos(
     limit?: number;
   } = {},
 ): Promise<DaftarTodos> {
-  const params = new URLSearchParams({ owner });
+  const params = new URLSearchParams();
   if (opsi.q) params.set("q", opsi.q);
   if (opsi.status === "belum") params.set("status", "false");
   if (opsi.status === "selesai") params.set("status", "true");
